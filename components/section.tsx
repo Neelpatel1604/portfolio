@@ -14,6 +14,8 @@ type SectionProps = {
   first?: boolean;
   /** Animate with the page load (parent stagger) instead of when scrolled into view. */
   immediate?: boolean;
+  /** Stretch the section to exactly fill the first screen below the nav (hero), so the next section doesn't peek in. */
+  fill?: boolean;
   children: React.ReactNode;
 };
 
@@ -30,6 +32,7 @@ export function Section({
   tagline,
   first = false,
   immediate = false,
+  fill = false,
   children,
 }: SectionProps) {
   const inView = immediate
@@ -45,10 +48,10 @@ export function Section({
       id={id}
       variants={fadeUp}
       {...inView}
-      className={`scroll-mt-[var(--nav-h)] ${first ? "" : `border-t ${B}`}`}
+      className={`scroll-mt-[var(--nav-h)] ${first ? "" : `border-t ${B}`} ${fill ? "flex min-h-[calc(100dvh-var(--nav-h))] flex-col" : ""}`}
     >
       <header
-        className={`sticky top-[var(--nav-h)] z-20 flex items-stretch border-b bg-neutral-100 dark:bg-neutral-900 ${B}`}
+        className={`sticky top-[var(--nav-h)] z-20 flex shrink-0 items-stretch border-b bg-neutral-100 dark:bg-neutral-900 ${B}`}
       >
         <span
           className={`flex w-14 shrink-0 items-center justify-center border-r bg-neutral-900 font-mono text-xs font-medium tabular-nums text-neutral-50 dark:bg-neutral-100 dark:text-neutral-950 md:w-20 ${B}`}

@@ -50,8 +50,8 @@ export default function Home() {
           animate="show"
           variants={container}
         >
-          <Section id="about" index="01" title="About" tagline="Hello, I'm Neel" first immediate>
-            <div className="flex min-h-[calc(100dvh-var(--nav-h)-3.5rem)] flex-col">
+          <Section id="about" index="01" title="About" tagline="Hello, I'm Neel" first immediate fill>
+            <div className="flex flex-1 flex-col">
               <div className={`flex flex-1 flex-col justify-center py-10 md:py-14 ${PX}`}>
                 <div className="flex items-center gap-2 font-mono text-sm text-neutral-700 dark:text-neutral-300">
                   <MapPin className="size-3.5 shrink-0" strokeWidth={1.5} />
