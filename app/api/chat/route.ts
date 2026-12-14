@@ -19,7 +19,7 @@ const MAX_CHARS = 1000;
 
 // Best-effort per-IP limiter. In-memory, so on serverless it is per-instance, not global.
 const WINDOW_MS = 10 * 60 * 1000;
-const MAX_REQUESTS = 20;
+const MAX_REQUESTS = 30;
 const hits = new Map<string, { count: number; resetAt: number }>();
 
 function rateLimited(ip: string): boolean {
