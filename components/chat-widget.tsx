@@ -2,7 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarDays, ArrowUp, Sparkles, X } from "lucide-react";
+import { CalendarDays, ArrowUp, MessageSquare, X } from "lucide-react";
 import { bookingAnchorProps } from "@/lib/site";
 import { B, BTN_PRIMARY, BTN_SECONDARY } from "@/lib/styles";
 
@@ -143,7 +143,7 @@ export function ChatWidget() {
             {/* Header */}
             <div className={`flex items-stretch border-b bg-neutral-100 dark:bg-neutral-900 ${B}`}>
               <div className="flex flex-1 items-center gap-2.5 px-4 py-3">
-                <Sparkles className="size-4" strokeWidth={1.5} />
+                <MessageSquare className="size-4" strokeWidth={1.5} />
                 <div className="leading-tight">
                   <p className="font-mono text-xs font-semibold uppercase tracking-widest">Ask about Neel</p>
                   <p className="font-mono text-[10px] text-neutral-600 dark:text-neutral-400">
@@ -261,7 +261,7 @@ export function ChatWidget() {
           aria-label="Open AI chat"
           className={`fixed bottom-4 right-4 z-[60] inline-flex items-center gap-2 border px-4 py-3 font-mono text-xs uppercase tracking-widest shadow-lg transition-colors sm:bottom-5 sm:right-5 ${BTN_PRIMARY} ${B}`}
         >
-          <Sparkles className="size-4" strokeWidth={1.5} />
+          <MessageSquare className="size-4" strokeWidth={1.5} />
           Ask AI
         </button>
       )}
