@@ -41,7 +41,13 @@ export default function Nav() {
       ? `flex items-center border-b px-6 py-4 font-mono text-xs uppercase tracking-widest transition-colors ${B}`
       : `flex items-center px-4 font-mono text-xs uppercase tracking-wider transition-colors`;
 
-    if (active === id) return `${base} ${ACTIVE_NAV}`;
+    // Desktop: the active tab paints over the nav's bottom border so it flows straight into the (same-coloured) sticky section header below.
+    if (active === id) {
+      const blend = mobile
+        ? ""
+        : "relative after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-neutral-100 dark:after:bg-neutral-900";
+      return `${base} ${ACTIVE_NAV} ${blend}`;
+    }
     return `${base} text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-900 dark:hover:text-neutral-100`;
   };
 
