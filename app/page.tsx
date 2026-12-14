@@ -31,7 +31,7 @@ const container = {
 const stats = [
   { k: "AWS Certified", v: "2×", d: "Solutions Architect · Practitioner" },
   { k: "Community", v: "700+", d: "members, founded & led" },
-  { k: "Medal", v: "Gold", d: "Cloud Computing · Sheridan Skills" },
+  { k: "Cloud Computing", v: "2×", d: "Gold & Silver medals · Sheridan Skills & Skills Ontario" },
   { k: "Hackathons", v: "7+", d: "competed · 3 judged" },
 ];
 
@@ -88,7 +88,7 @@ export default function Home() {
               </div>
 
               <div className={`border-t ${B}`}>
-                <div className={`grid grid-cols-2 gap-px md:grid-cols-4 ${LINE_BG}`}>
+                <div className={`grid grid-cols-2 gap-px lg:grid-cols-4 ${LINE_BG}`}>
                   {stats.map((m) => (
                     <div key={m.k} className={`flex flex-col gap-1 py-6 ${PX} ${CELL_BG}`}>
                       <p className={LABEL}>{m.k}</p>
