@@ -1,12 +1,14 @@
+import nodemailer from "nodemailer";
 import { SITE } from "@/lib/site";
 
 /**
- * Receives an optional "follow up with me" form from the chat and emails it to the site owner via Resend.
+ * Receives the optional "follow up with me" form from the chat and emails it to the site owner via Gmail SMTP.
  *
- *   RESEND_API_KEY    (required)
- *   LEAD_TO_EMAIL     (default: SITE.email)
- *   LEAD_FROM_EMAIL   (default: "Portfolio Chat <onboarding@resend.dev>", which can only deliver to your own Resend account email until you verify a domain)
+ *   SMTP_USER          Gmail address that sends the mail (required)
+ *   SMTP_APP_PASSWORD  16-character Google App Password for that account (required, needs 2-Step Verification)
+ *   LEAD_TO_EMAIL      where leads are delivered (default: SITE.email)
  */
+export const runtime = "nodejs";
 export const maxDuration = 15;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -71,28 +73,25 @@ export async function POST(request: Request) {
         .join("\n\n")
     : "";
 
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    console.error("[lead] RESEND_API_KEY is not set");
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_APP_PASSWORD?.replace(/\s+/g, "");
+  if (!user || !pass) {
+    console.error("[lead] SMTP_USER / SMTP_APP_PASSWORD are not set");
     return json("This isn't set up yet. Please email directly instead.", 503);
   }
 
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: process.env.LEAD_FROM_EMAIL ?? "Portfolio Chat <onboarding@resend.dev>",
-      to: [process.env.LEAD_TO_EMAIL ?? SITE.email],
-      reply_to: email,
+  try {
+    const transporter = nodemailer.createTransport({ service: "gmail", auth: { user, pass } });
+    await transporter.sendMail({
+      from: `Portfolio Chat <${user}>`,
+      to: process.env.LEAD_TO_EMAIL ?? SITE.email,
+      replyTo: `${name.replace(/[<>"]/g, "")} <${email}>`,
       subject: `Portfolio chat: ${name} wants to follow up`,
       text: `${name} <${email}> asked you to follow up after chatting on your site.\n\n--- Chat ---\n\n${transcript || "(no transcript)"}\n`,
-    }),
-  }).catch(() => null);
-
-  if (!res || !res.ok) {
-    console.error("[lead] Resend error", res?.status, await res?.text().catch(() => ""));
+    });
+  } catch (err) {
+    console.error("[lead] SMTP error", err);
     return json("Couldn't send that. Please try again or email directly.", 502);
   }
-
   return Response.json({ ok: true });
 }
