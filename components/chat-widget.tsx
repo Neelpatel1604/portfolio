@@ -73,7 +73,9 @@ export function ChatWidget() {
         const { done, value } = await reader.read();
         if (done) break;
         reply += decoder.decode(value, { stream: true });
-        setMessages([...history, { role: "assistant", content: reply }]);
+        // \u001e = server asked us to discard what was streamed so far (off-topic code was cut off)
+        const shown = reply.slice(reply.lastIndexOf("\u001e") + 1);
+        setMessages([...history, { role: "assistant", content: shown }]);
       }
       if (!reply.trim()) throw new Error("No response. Please try again.");
     } catch (err) {

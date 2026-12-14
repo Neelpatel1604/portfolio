@@ -1,4 +1,4 @@
-import { buildSystemPrompt } from "@/lib/chat-context";
+import { buildSystemPrompt, REFUSAL } from "@/lib/chat-context";
 import { streamBedrock } from "@/lib/ai/bedrock";
 import { streamOpenAI } from "@/lib/ai/openai";
 import { NotConfiguredError, type ChatMessage } from "@/lib/ai/types";
@@ -69,6 +69,23 @@ function safeTimeZone(tz: unknown): string {
   }
 }
 
+/**
+ * Safety net for the prompt's SCOPE rule: if a reply contains a code block, cut it off and tell the
+ * client (via the \u001e reset marker) to replace everything shown so far with the standard refusal.
+ */
+async function* codeGuard(source: AsyncGenerator<string>): AsyncGenerator<string> {
+  let seen = "";
+  for await (const chunk of source) {
+    seen += chunk;
+    if (seen.includes("```")) {
+      yield `\u001e${REFUSAL}`;
+      await source.return(undefined);
+      return;
+    }
+    yield chunk;
+  }
+}
+
 function json(message: string, status: number) {
   return Response.json({ error: message }, { status });
 }
@@ -99,7 +116,7 @@ export async function POST(request: Request) {
       : streamOpenAI({ system, messages, signal });
 
   // Wait for the first token so config/auth/upstream errors become a proper HTTP error.
-  const iterator = source[Symbol.asyncIterator]();
+  const iterator = codeGuard(source);
   let first: IteratorResult<string>;
   try {
     first = await iterator.next();
