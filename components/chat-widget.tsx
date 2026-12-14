@@ -145,7 +145,7 @@ export function ChatWidget() {
               <div className="flex flex-1 items-center gap-2.5 px-4 py-3">
                 <MessageSquare className="size-4" strokeWidth={1.5} />
                 <div className="leading-tight">
-                  <p className="font-mono text-xs font-semibold uppercase tracking-widest">Ask about Neel</p>
+                  <p className="font-mono text-xs font-semibold uppercase tracking-widest">Ask about me</p>
                   <p className="font-mono text-[10px] text-neutral-600 dark:text-neutral-400">
                     AI assistant · answers from this site
                   </p>
@@ -258,11 +258,10 @@ export function ChatWidget() {
       {!open && (
         <button
           onClick={() => setOpen(true)}
-          aria-label="Open AI chat"
-          className={`fixed bottom-4 right-4 z-[60] inline-flex items-center gap-2 border px-4 py-3 font-mono text-xs uppercase tracking-widest shadow-lg transition-colors sm:bottom-5 sm:right-5 ${BTN_PRIMARY} ${B}`}
+          aria-label="Open chat" title="Chat"
+          className={`fixed bottom-4 right-4 z-[60] inline-flex items-center justify-center border p-3.5 shadow-lg transition-colors sm:bottom-5 sm:right-5 ${BTN_PRIMARY} ${B}`}
         >
-          <MessageSquare className="size-4" strokeWidth={1.5} />
-          Ask AI
+          <MessageSquare className="size-5" strokeWidth={1.5} />
         </button>
       )}
     </>
