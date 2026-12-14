@@ -29,10 +29,10 @@ const container = {
 };
 
 const stats = [
-  { k: "Workshops", v: "7", d: "delivered" },
-  { k: "Members", v: "700+", d: "Builder Group" },
+  { k: "AWS Certified", v: "2×", d: "Solutions Architect · Practitioner" },
+  { k: "Memanto", v: "1.8k", d: "GitHub stars in 3 months" },
+  { k: "Search latency", v: "~72%", d: "lower, across edge & cloud" },
   { k: "Hackathons", v: "7+", d: "competed · 3 judged" },
-  { k: "Focus", v: "AI", d: "edge & cloud" },
 ];
 
 export default function Home() {

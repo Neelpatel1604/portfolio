@@ -113,6 +113,7 @@ Also notable (from work, not always a separate project card): Memanto - memory l
 
 ## Recognition
 
+- AWS Certified Solutions Architect – Associate · Dec 2026 – Dec 2029 (verify: https://www.credly.com/badges/1a4030b3-284f-4805-a9d2-235f41836310/public_url)
 - AWS Certified Cloud Practitioner · Aug 2024 – Aug 2027
 - Gold Medal · Sheridan Skills - Cloud Computing
 - Silver Medal · Skills Ontario Provincial - Cloud Computing (Sheridan)

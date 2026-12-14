@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowUpRight } from "lucide-react";
 import { recognition } from "@/lib/recognition";
 import { Section } from "@/components/section";
 import { B, DIVIDE, PX } from "@/lib/styles";
@@ -19,11 +20,24 @@ export function RecognitionSection() {
               </h3>
             </div>
             <div className={`flex flex-col justify-center gap-1.5 py-4 lg:col-span-9 ${PX}`}>
-              {row.items.map((it) => (
-                <p key={it} className="text-sm leading-relaxed text-neutral-800 dark:text-neutral-200">
-                  {it}
-                </p>
-              ))}
+              {row.items.map((it) =>
+                typeof it === "string" ? (
+                  <p key={it} className="text-sm leading-relaxed text-neutral-800 dark:text-neutral-200">
+                    {it}
+                  </p>
+                ) : (
+                  <a
+                    key={it.href}
+                    href={it.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex w-fit items-start gap-1.5 text-sm leading-relaxed text-neutral-800 underline-offset-4 transition-colors hover:text-neutral-950 hover:underline dark:text-neutral-200 dark:hover:text-white"
+                  >
+                    {it.label}
+                    <ArrowUpRight className="mt-1 size-3.5 shrink-0" strokeWidth={1.5} aria-label="Verify on Credly" />
+                  </a>
+                ),
+              )}
             </div>
           </div>
         ))}

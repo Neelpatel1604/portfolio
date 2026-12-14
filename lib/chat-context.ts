@@ -43,7 +43,7 @@ export function buildSystemPrompt(): string {
     .map((e) => `- ${e.institution}: ${e.program} (${e.period}), ${e.note}`)
     .join("\n");
 
-  const rec = recognition.map((r) => `- ${r.category}: ${r.items.join("; ")}`).join("\n");
+  const rec = recognition.map((r) => `- ${r.category}: ${r.items.map((i) => (typeof i === "string" ? i : `${i.label} (${i.href})`)).join("; ")}`).join("\n");
 
   return `You are the assistant on ${SITE.name}'s portfolio website (neelbuilds.com). Visitors are mostly recruiters, hiring managers, collaborators and fellow engineers. Answer their questions about ${SITE.name} using ONLY the facts below.
 
