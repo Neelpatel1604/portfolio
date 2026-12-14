@@ -14,6 +14,13 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    title: "NeuroSwitch",
+    desc: "Sheridan capstone: a hands-free interface driven by eye blinks. Electrodes near the eyes feed an Arduino that detects blinks in real time (~250 samples/s) and gives LED feedback, with a Python app for EEG waveforms and gaze-based control, plus a custom 4-layer ADS1299 + ESP32 PCB.",
+    tags: ["Arduino", "Python", "AD8232", "ADS1115", "ESP32", "PCB Design"],
+    github: "https://github.com/jayrajsinhdabhi/NeuroSwitch",
+    devpost: "https://drive.google.com/file/d/1FUKEugjwIzsRWn3uU_MRtfLLLrhdMUah/view?usp=drive_link",
+  },
+  {
     title: "Porchline",
     desc: "Built on Higgs Realtime. One phone call with a local business owner, then a live website on a Netlify link. Higgs interviews the owner, Gemini designs a one-page site from that profile, and the app deploys it.",
     tags: ["Higgs Realtime", "Next.js", "FastAPI", "Twilio", "Gemini", "Netlify"],

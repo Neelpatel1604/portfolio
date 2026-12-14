@@ -19,8 +19,19 @@
   --font-mono: var(--font-geist-mono);
 }
 
+:root {
+  /* Height of the sticky nav bar (incl. its 1px bottom border). Sticky section headers sit directly below it. */
+  --nav-h: 3.25rem;
+}
+
 html {
   scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {

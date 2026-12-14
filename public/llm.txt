@@ -78,6 +78,12 @@ Technical Writer - Data & ETL · Dec 2024 – Feb 2025
 
 Listed as they appear on the site. GitHub + Devpost are the source of truth for demos.
 
+### NeuroSwitch
+Sheridan capstone prototype: eye-blink-controlled interface. Electrodes near the eyes feed an Arduino Nano (AD8232 + ADS1115, ~250 samples/s) that detects blinks and drives LED feedback; a Python app provides EEG waveforms and gaze-based control; includes a custom 4-layer ADS1299 + ESP32 PCB.
+- Tags: Arduino, Python, AD8232, ADS1115, ESP32, PCB Design
+- GitHub: https://github.com/jayrajsinhdabhi/NeuroSwitch
+- Demo: https://drive.google.com/file/d/1FUKEugjwIzsRWn3uU_MRtfLLLrhdMUah/view?usp=drive_link
+
 ### Mesh Studio
 Cursor for 3D models. Chat-driven editor where AI applies targeted or full-rewrite OpenSCAD changes and compiles STL/3MF previews in real time.
 - Tags: Next.js, FastAPI, OpenSCAD, Python, AI
@@ -113,7 +119,9 @@ Also notable (from work, not always a separate project card): Memanto - memory l
 
 ## Recognition
 
-- AWS Certified Cloud Practitioner · Aug 2024 – Aug 2027
+- AWS Certified Solutions Architect – Associate · Dec 2026 – Dec 2029 (verify: https://www.credly.com/badges/1a4030b3-284f-4805-a9d2-235f41836310/public_url)
+- AWS Certified Cloud Practitioner · Aug 2024 – Aug 2027 (verify: https://www.credly.com/badges/a1a0c75d-b2bb-4f82-b97e-a67af59589b5)
+- 2nd Place · Sheridan Capstone Demo - NeuroSwitch
 - Gold Medal · Sheridan Skills - Cloud Computing
 - Silver Medal · Skills Ontario Provincial - Cloud Computing (Sheridan)
 - Top 12 of 100+ · InnovaS.E Entrepreneurship Competition
