@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Nav from "../components/nav";
+import { ChatWidget } from "../components/chat-widget";
 import { ThemeProvider } from "../components/theme-provider";
 
 const geistSans = Geist({
@@ -34,6 +35,7 @@ export default function RootLayout({
         <ThemeProvider>
           <Nav />
           {children}
+          <ChatWidget />
         </ThemeProvider>
       </body>
     </html>

@@ -26,7 +26,18 @@ export function useActiveSection(sectionIds: string[]) {
     );
 
     elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+
+    // Short sections at the very bottom never reach the observer band, so pin the last one at page end.
+    const onScroll = () => {
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (atBottom) setActive(elements[elements.length - 1].id);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [sectionIds]);
 
   return active;

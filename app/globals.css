@@ -19,8 +19,28 @@
   --font-mono: var(--font-geist-mono);
 }
 
+:root {
+  /* Height of the sticky nav bar (incl. its 1px bottom border). Sticky section headers sit directly below it. */
+  --nav-h: 3.25rem;
+}
+
 html {
   scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Hatched strip that separates one section from the next. */
+.section-gap {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 5px,
+    color-mix(in srgb, var(--foreground) 22%, transparent) 5px 6px
+  );
 }
 
 body {

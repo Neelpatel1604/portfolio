@@ -1,36 +1,29 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { education } from "@/lib/education";
-import { SectionHeader } from "@/components/section-header";
-import { B } from "@/lib/styles";
-
-const item = {
-  hidden: { opacity: 0, y: 8 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] as const } },
-};
+import { Section } from "@/components/section";
+import { B, DIVIDE, PX, ROW_Y } from "@/lib/styles";
 
 export function EducationSection() {
   return (
-    <motion.section id="education" variants={item}>
-      <SectionHeader index="06" title="Education" />
-      <div className={`border-b ${B}`}>
-        {education.map((edu, i, arr) => (
+    <Section id="education" index="06" title="Education" tagline="Where I study">
+      <div className={`divide-y ${DIVIDE}`}>
+        {education.map((edu) => (
           <div
             key={edu.institution}
-            className={`grid grid-cols-1 lg:grid-cols-12 transition-colors hover:bg-neutral-100/50 dark:hover:bg-neutral-900/30 ${i < arr.length - 1 ? `border-b ${B}` : ""}`}
+            className="grid grid-cols-1 transition-colors hover:bg-neutral-100/50 dark:hover:bg-neutral-900/30 lg:grid-cols-12"
           >
-            <div className={`px-6 py-7 lg:col-span-3 lg:border-r lg:px-10 ${B}`}>
+            <div className={`${PX} ${ROW_Y} lg:col-span-3 lg:border-r ${B}`}>
               <p className="font-mono text-xs text-neutral-600 dark:text-neutral-300">{edu.period}</p>
-              <p className="mt-1 text-sm font-medium">{edu.institution}</p>
+              <h3 className="mt-2 text-sm font-medium">{edu.institution}</h3>
             </div>
-            <div className="flex flex-col justify-center gap-1 px-6 py-7 lg:col-span-9 lg:px-10">
+            <div className={`flex flex-col justify-center gap-1 ${PX} ${ROW_Y} lg:col-span-9`}>
               <p className="text-sm font-medium">{edu.program}</p>
               <p className="font-mono text-xs text-neutral-600 dark:text-neutral-300">{edu.note}</p>
             </div>
           </div>
         ))}
       </div>
-    </motion.section>
+    </Section>
   );
 }
