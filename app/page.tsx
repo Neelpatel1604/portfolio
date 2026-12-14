@@ -31,7 +31,7 @@ const container = {
 const stats = [
   { k: "AWS Certified", v: "2×", d: "Solutions Architect · Practitioner" },
   { k: "Community", v: "700+", d: "members, founded & led" },
-  { k: "Users", v: "400+", d: "on a platform I built" },
+  { k: "Cost cut", v: "~80%", d: "vs server-based vector search" },
   { k: "Hackathons", v: "7+", d: "competed · 3 judged" },
 ];
 
