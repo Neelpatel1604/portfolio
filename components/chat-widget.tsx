@@ -3,6 +3,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CalendarDays, ArrowUp, MessageSquare, X } from "lucide-react";
+import { ChatLeadCard } from "@/components/chat-lead-card";
 import { bookingAnchorProps } from "@/lib/site";
 import { B, BTN_PRIMARY, BTN_SECONDARY } from "@/lib/styles";
 
@@ -53,6 +54,7 @@ export function ChatWidget() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [lead, setLead] = useState<"pending" | "sent" | "dismissed">("pending");
 
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -123,9 +125,12 @@ export function ChatWidget() {
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
+  const userCount = messages.filter((m) => m.role === "user").length;
+  const showLead = lead === "pending" && !loading && !error && userCount >= 4;
+
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
-  }, [messages, error]);
+  }, [messages, error, showLead, lead]);
 
   return (
     <>
@@ -205,6 +210,18 @@ export function ChatWidget() {
               {error && (
                 <p role="alert" className="border border-red-700/40 bg-red-500/10 px-3 py-2 text-sm text-red-700 dark:text-red-300">
                   {error}
+                </p>
+              )}
+              {showLead && (
+                <ChatLeadCard
+                  messages={messages}
+                  onSent={() => setLead("sent")}
+                  onDismiss={() => setLead("dismissed")}
+                />
+              )}
+              {lead === "sent" && (
+                <p className={`border bg-neutral-100 px-3 py-2 text-sm dark:bg-neutral-900 ${B}`}>
+                  Thanks! Neel got your details and will be in touch.
                 </p>
               )}
             </div>
