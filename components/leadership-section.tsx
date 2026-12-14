@@ -15,7 +15,7 @@ export function LeadershipSection() {
           >
             <p className={LABEL}>{l.period}</p>
             <h3 className="mt-3 text-base font-semibold">{l.role}</h3>
-            <p className="mt-1 font-mono text-xs text-neutral-600 dark:text-neutral-300">{l.org}</p>
+            <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">{l.org}</p>
             <ul className="mt-5 space-y-2">
               {l.points.map((pt) => (
                 <li

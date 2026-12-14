@@ -16,7 +16,7 @@ import {
   PX,
 } from "@/lib/styles";
 
-const linkClass = `inline-flex items-center gap-2 font-mono text-sm text-neutral-700 dark:text-neutral-300 ${LINK_HOVER}`;
+const linkClass = `inline-flex items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300 ${LINK_HOVER}`;
 
 export function ContactSection() {
   return (

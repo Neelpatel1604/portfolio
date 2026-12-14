@@ -63,7 +63,7 @@ export function Section({
           {title}
         </h2>
         {tagline && (
-          <p className="hidden items-center pr-10 font-mono text-[11px] text-neutral-600 dark:text-neutral-400 md:flex">
+          <p className="hidden items-center pr-10 text-xs text-neutral-600 dark:text-neutral-400 md:flex">
             {tagline}
           </p>
         )}

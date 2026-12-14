@@ -60,7 +60,7 @@ export default function Home() {
                 <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl lg:text-6xl">
                   {SITE.name}
                 </h1>
-                <p className="mt-2 font-mono text-sm text-neutral-800 dark:text-neutral-200">
+                <p className="mt-2 text-base text-neutral-800 dark:text-neutral-200">
                   AI Infrastructure Engineer · Cloud & Systems Builder
                 </p>
                 <p className="mt-6 max-w-2xl text-base leading-relaxed text-neutral-800 dark:text-neutral-200 md:text-lg md:leading-relaxed">
@@ -100,7 +100,7 @@ export default function Home() {
                     <div key={m.k} className={`flex flex-col gap-1 py-6 ${PX} ${CELL_BG}`}>
                       <p className={LABEL}>{m.k}</p>
                       <p className="mt-2 font-mono text-2xl font-semibold tabular-nums">{m.v}</p>
-                      <p className="font-mono text-[11px] text-neutral-700 dark:text-neutral-300">{m.d}</p>
+                      <p className="text-xs text-neutral-700 dark:text-neutral-300">{m.d}</p>
                     </div>
                   ))}
                 </div>

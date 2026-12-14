@@ -20,7 +20,7 @@ export function RecognitionSection() {
             </div>
             <div className={`flex flex-col justify-center gap-1.5 py-4 lg:col-span-9 ${PX}`}>
               {row.items.map((it) => (
-                <p key={it} className="font-mono text-sm text-neutral-800 dark:text-neutral-200">
+                <p key={it} className="text-sm leading-relaxed text-neutral-800 dark:text-neutral-200">
                   {it}
                 </p>
               ))}
