@@ -78,6 +78,12 @@ Technical Writer - Data & ETL · Dec 2024 – Feb 2025
 
 Listed as they appear on the site. GitHub + Devpost are the source of truth for demos.
 
+### NeuroSwitch
+Sheridan capstone prototype: eye-blink-controlled interface. Electrodes near the eyes feed an Arduino Nano (AD8232 + ADS1115, ~250 samples/s) that detects blinks and drives LED feedback; a Python app provides EEG waveforms and gaze-based control; includes a custom 4-layer ADS1299 + ESP32 PCB.
+- Tags: Arduino, Python, AD8232, ADS1115, ESP32, PCB Design
+- GitHub: https://github.com/jayrajsinhdabhi/NeuroSwitch
+- Demo: https://drive.google.com/file/d/1FUKEugjwIzsRWn3uU_MRtfLLLrhdMUah/view?usp=drive_link
+
 ### Mesh Studio
 Cursor for 3D models. Chat-driven editor where AI applies targeted or full-rewrite OpenSCAD changes and compiles STL/3MF previews in real time.
 - Tags: Next.js, FastAPI, OpenSCAD, Python, AI
