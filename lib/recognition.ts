@@ -17,7 +17,10 @@ export const recognition: RecognitionRow[] = [
         label: "AWS Certified Solutions Architect – Associate · Dec 2026 - Dec 2029",
         href: "https://www.credly.com/badges/1a4030b3-284f-4805-a9d2-235f41836310/public_url",
       },
-      "AWS Certified Cloud Practitioner · Aug 2024 - Aug 2027",
+      {
+        label: "AWS Certified Cloud Practitioner · Aug 2024 - Aug 2027",
+        href: "https://www.credly.com/badges/a1a0c75d-b2bb-4f82-b97e-a67af59589b5",
+      },
     ],
   },
   {
