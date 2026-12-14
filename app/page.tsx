@@ -110,11 +110,7 @@ export default function Home() {
           <ContactSection />
 
           <footer className={`flex flex-col gap-2 border-t pb-24 pt-6 md:flex-row md:items-center md:justify-between md:pb-20 ${PX} ${B}`}>
-            <p className="font-mono text-xs text-neutral-600 dark:text-neutral-300">© 2026 neelbuilds</p>
-            <p className="font-mono text-xs text-neutral-600 dark:text-neutral-400">
-              Built with Next.js · Toronto, ON
-            </p>
-          </footer>
+            <p className="font-mono text-xs text-neutral-600 dark:text-neutral-300">© 2026 neelbuilds</p>          </footer>
         </motion.main>
       </MotionConfig>
     </div>
