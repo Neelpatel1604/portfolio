@@ -26,6 +26,7 @@ export const recognition: RecognitionRow[] = [
   {
     category: "Competitions",
     items: [
+      "2nd Place · Sheridan Capstone Demo - NeuroSwitch",
       "Gold Medal · Sheridan Skills - Cloud Computing",
       "Silver Medal · Skills Ontario Provincial - Cloud Computing (representing Sheridan College)",
       "Top 12 Finalist of 100+ · InnovaS.E Entrepreneurship Competition",
