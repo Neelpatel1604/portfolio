@@ -30,8 +30,8 @@ const container = {
 
 const stats = [
   { k: "AWS Certified", v: "2×", d: "Solutions Architect · Practitioner" },
-  { k: "Memanto", v: "1.8k", d: "GitHub stars in 3 months" },
-  { k: "Search latency", v: "~72%", d: "lower, across edge & cloud" },
+  { k: "Community", v: "700+", d: "members, led as President" },
+  { k: "Users", v: "400+", d: "on a platform I built" },
   { k: "Hackathons", v: "7+", d: "competed · 3 judged" },
 ];
 
