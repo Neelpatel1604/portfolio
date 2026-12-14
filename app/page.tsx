@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { MotionConfig, motion } from "framer-motion";
-import { CalendarDays, Download, MapPin, Sparkles } from "lucide-react";
+import { CalendarDays, Download, MapPin } from "lucide-react";
 import { Section } from "@/components/section";
 import { ExperienceSection } from "@/components/experience-section";
 import { ProjectsSection } from "@/components/projects-section";
@@ -11,7 +11,7 @@ import { StackSection } from "@/components/stack-section";
 import { EducationSection } from "@/components/education-section";
 import { RecognitionSection } from "@/components/recognition-section";
 import { ContactSection } from "@/components/contact-section";
-import { SITE, bookingAnchorProps, openChat } from "@/lib/site";
+import { SITE, bookingAnchorProps } from "@/lib/site";
 import {
   B,
   BTN,
@@ -75,13 +75,6 @@ export default function Home() {
                   <a {...bookingAnchorProps} className={`${BTN} ${BTN_PRIMARY} ${B}`}>
                     <CalendarDays className="size-3.5" strokeWidth={1.5} />
                     Book a call
-                  </a>
-                  <button onClick={() => openChat()} className={`${BTN} ${BTN_SECONDARY}`}>
-                    <Sparkles className="size-3.5" strokeWidth={1.5} />
-                    Ask my AI
-                  </button>
-                  <a href="#work" className={`${BTN} ${BTN_SECONDARY}`}>
-                    View work
                   </a>
                   <a
                     href={SITE.resume}

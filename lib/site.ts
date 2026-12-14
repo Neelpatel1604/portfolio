@@ -28,9 +28,3 @@ export const bookingAnchorProps = bookingLink.external
   ? { href: bookingLink.href, target: "_blank", rel: "noopener noreferrer" }
   : { href: bookingLink.href };
 
-/** Dispatched on `window` to open the AI chat from anywhere (optionally with a first question). */
-export const OPEN_CHAT_EVENT = "portfolio:open-chat";
-
-export function openChat(prompt?: string) {
-  window.dispatchEvent(new CustomEvent(OPEN_CHAT_EVENT, { detail: { prompt } }));
-}

@@ -3,7 +3,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CalendarDays, ArrowUp, Sparkles, X } from "lucide-react";
-import { OPEN_CHAT_EVENT, bookingAnchorProps } from "@/lib/site";
+import { bookingAnchorProps } from "@/lib/site";
 import { B, BTN_PRIMARY, BTN_SECONDARY } from "@/lib/styles";
 
 type Message = { role: "user" | "assistant"; content: string };
@@ -108,17 +108,6 @@ export function ChatWidget() {
       setLoading(false);
     }
   }, []);
-
-  // Open from anywhere (hero button, contact section...), optionally asking a question straight away.
-  useEffect(() => {
-    const onOpen = (e: Event) => {
-      setOpen(true);
-      const prompt = (e as CustomEvent<{ prompt?: string }>).detail?.prompt;
-      if (prompt) void send(prompt);
-    };
-    window.addEventListener(OPEN_CHAT_EVENT, onOpen);
-    return () => window.removeEventListener(OPEN_CHAT_EVENT, onOpen);
-  }, [send]);
 
   useEffect(() => {
     if (!open) return;

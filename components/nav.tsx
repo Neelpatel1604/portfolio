@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { CalendarDays, Download, Menu, Moon, Sparkles, Sun, X } from "lucide-react";
+import { CalendarDays, Download, Menu, Moon, Sun, X } from "lucide-react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useActiveSection } from "@/hooks/use-active-section";
 import { GitHubIcon } from "@/components/icons";
-import { SITE, bookingAnchorProps, openChat } from "@/lib/site";
+import { SITE, bookingAnchorProps } from "@/lib/site";
 import { ACTIVE_NAV, B, BTN_PRIMARY, LINK_HOVER } from "@/lib/styles";
 
 const links = [
@@ -114,13 +114,6 @@ export default function Nav() {
             <CalendarDays className="size-3.5" strokeWidth={1.5} />
             Book a call
           </a>
-          <button
-            onClick={() => { setOpen(false); openChat(); }}
-            className={mobileRow}
-          >
-            <Sparkles className="size-3.5" strokeWidth={1.5} />
-            Ask AI
-          </button>
           <a
             href={SITE.resume}
             download={SITE.resumeFileName}
