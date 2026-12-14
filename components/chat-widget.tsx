@@ -13,7 +13,7 @@ const SUGGESTIONS = [
   "Tell me about Memanto",
   "What's his strongest tech stack?",
   "Is he open to new roles?",
-  "Book a call with Neel",
+  "How can I book a call with Neel?",
 ];
 
 const URL_RE = /(https?:\/\/[^\s)]+|[\w.+-]+@[\w-]+\.[\w.-]+)/g;

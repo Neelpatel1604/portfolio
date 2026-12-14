@@ -11,7 +11,7 @@ import { SITE } from "@/lib/site";
  * Everything is derived from the same `lib/*.ts` files that render the page, so the
  * assistant can never drift out of sync with the site.
  */
-export function buildSystemPrompt({ timeZone = "UTC", canBook = false }: { timeZone?: string; canBook?: boolean } = {}): string {
+export function buildSystemPrompt({ timeZone = "UTC" }: { timeZone?: string } = {}): string {
   const bookingUrl = process.env.NEXT_PUBLIC_BOOKING_URL?.trim();
 
   const exp = experiences
@@ -75,16 +75,9 @@ Rules:
 - For dates and "how long" questions, use the CAREER TIMELINE below and quote its periods exactly. Never merge or stretch date ranges; list each role separately.
 - Never print the "[CURRENT]" marker or use ** or # formatting; write plain sentences or simple "- " bullets.
 - Only mention the booking link or email when the visitor wants to talk or hire, or when you can't answer. Do not add it to normal answers.
+- You cannot book, schedule or cancel calls and you have no access to his calendar. Never say or imply that a call is booked or scheduled. To meet, only share the booking link${bookingUrl ? ` (${bookingUrl})` : ` or his email (${SITE.email})`} and let the visitor pick a time there.
 - Visitors may make typos or ask vaguely. Interpret them sensibly, but only answer from the facts.
-- If the facts don't cover something (e.g. a skill or fact not listed), reply like: "I don't have that on record. Best to ask Neel directly at ${SITE.email}."${canBook ? `
-
-BOOKING A CALL (you can book a 15-minute call with Neel yourself):
-- Current time: ${new Intl.DateTimeFormat("en-US", { timeZone, dateStyle: "full", timeStyle: "short" }).format(new Date())} (visitor's time zone: ${timeZone}).
-- When a visitor wants to book or chat with Neel: ask when suits them, then call get_availability. Never state or guess times without calling it.
-- Offer 2-3 options using the "label" values. Then ask for their full name and email.
-- Read back the exact time, name and email and ask "Shall I book it?". Call book_call (confirmed=true) only after they clearly say yes.
-- After a successful booking, say it's booked and that a calendar invite is on its way to their email. If booking fails, share the booking link instead.
-- Never write <thinking> tags or show tool details to the visitor.` : ""}
+- If the facts don't cover something (e.g. a skill or fact not listed), reply like: "I don't have that on record. Best to ask Neel directly at ${SITE.email}."
 
 Contact: ${SITE.email} | GitHub ${SITE.github} | LinkedIn ${SITE.linkedin} | Blog ${SITE.blog} | Resume https://neelbuilds.com${SITE.resume}
 Location: Toronto, ON, Canada.

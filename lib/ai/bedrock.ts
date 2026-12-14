@@ -3,12 +3,11 @@ import {
   ConverseStreamCommand,
   type ContentBlock,
   type Message,
-  type ToolConfiguration,
 } from "@aws-sdk/client-bedrock-runtime";
 import { NotConfiguredError, type ChatMessage } from "@/lib/ai/types";
 
 /**
- * Amazon Bedrock (Converse API) streamer with a small tool-use loop.
+ * Amazon Bedrock (Converse API) streamer.
  *
  * Config (all server-side env):
  *   BEDROCK_API_KEY | AWS_BEARER_TOKEN_BEDROCK   Bedrock API key (simplest), or
@@ -17,8 +16,6 @@ import { NotConfiguredError, type ChatMessage } from "@/lib/ai/types";
  *   BEDROCK_REGION  (falls back to AWS_REGION, then us-east-1)
  *   BEDROCK_MODEL_ID (default amazon.nova-lite-v1:0, using the us./eu. inference profile outside us-east-1)
  */
-
-const MAX_TOOL_ROUNDS = 4;
 
 let cachedClient: BedrockRuntimeClient | null = null;
 
@@ -113,115 +110,43 @@ class ThinkingFilter {
   }
 }
 
-type Block =
-  | { kind: "text"; text: string }
-  | { kind: "tool"; id: string; name: string; input: string };
-
 export async function* streamBedrock(args: {
   system: string;
   messages: ChatMessage[];
   signal?: AbortSignal;
-  tools?: ToolConfiguration["tools"];
-  runTool?: (name: string, input: unknown) => Promise<string>;
 }): AsyncGenerator<string> {
-  const { system, messages, signal, tools, runTool } = args;
+  const { system, messages, signal } = args;
   const conversation = toBedrockMessages(messages);
   if (conversation.length === 0) throw new Error("No user message to send");
 
-  for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
-    let response;
-    try {
-      response = await client().send(
-        new ConverseStreamCommand({
-          modelId: modelId(),
-          system: [{ text: system }],
-          messages: conversation,
-          inferenceConfig: { maxTokens: 700, temperature: 0.3 },
-          // No tool config on the last round, so the model has to answer in text.
-          toolConfig: tools && runTool && round < MAX_TOOL_ROUNDS ? { tools } : undefined,
-        }),
-        { abortSignal: signal },
-      );
-    } catch (err) {
-      const name = (err as Error)?.name ?? "";
-      if (/Credential|ExpiredToken|UnrecognizedClient|InvalidSignature|AccessDenied|Unauthorized/i.test(name)) {
-        console.error("[chat] Bedrock auth/config problem:", name, (err as Error).message);
-        throw new NotConfiguredError(name);
-      }
-      throw err;
-    }
-
-    const blocks = new Map<number, Block>();
-    const filter = new ThinkingFilter();
-    let stopReason: string | undefined;
-
-    for await (const event of response.stream ?? []) {
-      const start = event.contentBlockStart;
-      if (start?.start?.toolUse) {
-        blocks.set(start.contentBlockIndex ?? 0, {
-          kind: "tool",
-          id: start.start.toolUse.toolUseId ?? "",
-          name: start.start.toolUse.name ?? "",
-          input: "",
-        });
-      }
-
-      const delta = event.contentBlockDelta;
-      if (delta?.delta) {
-        const index = delta.contentBlockIndex ?? 0;
-        if (delta.delta.text) {
-          const existing = blocks.get(index);
-          if (existing?.kind === "text") existing.text += delta.delta.text;
-          else blocks.set(index, { kind: "text", text: delta.delta.text });
-          const visible = filter.push(delta.delta.text);
-          if (visible) yield visible;
-        } else if (delta.delta.toolUse?.input) {
-          const existing = blocks.get(index);
-          if (existing?.kind === "tool") existing.input += delta.delta.toolUse.input;
-        }
-      }
-
-      if (event.messageStop) stopReason = event.messageStop.stopReason;
-    }
-
-    const tail = filter.flush();
-    if (tail) yield tail;
-
-    const ordered = [...blocks.entries()].sort((a, b) => a[0] - b[0]).map(([, b]) => b);
-    const toolBlocks = ordered.filter((b): b is Extract<Block, { kind: "tool" }> => b.kind === "tool");
-
-    if (stopReason !== "tool_use" || toolBlocks.length === 0 || !runTool) return;
-
-    // Record what the model said (text + tool calls), run the tools, and loop with the results.
-    const assistantContent: ContentBlock[] = [];
-    for (const b of ordered) {
-      if (b.kind === "text") {
-        const cleaned = b.text.replace(/<thinking>[\s\S]*?<\/thinking>/g, "").trim();
-        if (cleaned) assistantContent.push({ text: cleaned });
-      } else {
-        let parsed: unknown = {};
-        try {
-          parsed = b.input ? JSON.parse(b.input) : {};
-        } catch {
-          // leave as empty object; the tool will reject the missing fields
-        }
-        assistantContent.push({ toolUse: { toolUseId: b.id, name: b.name, input: parsed as Record<string, never> } });
-      }
-    }
-    conversation.push({ role: "assistant", content: assistantContent });
-
-    const results = await Promise.all(
-      toolBlocks.map(async (b) => {
-        let parsed: unknown = {};
-        try {
-          parsed = b.input ? JSON.parse(b.input) : {};
-        } catch {
-          // handled by the tool
-        }
-        const text = await runTool(b.name, parsed);
-        return { toolResult: { toolUseId: b.id, content: [{ text }] } } as ContentBlock;
+  let response;
+  try {
+    response = await client().send(
+      new ConverseStreamCommand({
+        modelId: modelId(),
+        system: [{ text: system }],
+        messages: conversation,
+        inferenceConfig: { maxTokens: 500, temperature: 0.3 },
       }),
+      { abortSignal: signal },
     );
-    conversation.push({ role: "user", content: results });
+  } catch (err) {
+    const name = (err as Error)?.name ?? "";
+    if (/Credential|ExpiredToken|UnrecognizedClient|InvalidSignature|AccessDenied|Unauthorized/i.test(name)) {
+      console.error("[chat] Bedrock auth/config problem:", name, (err as Error).message);
+      throw new NotConfiguredError(name);
+    }
+    throw err;
   }
+
+  const filter = new ThinkingFilter();
+  for await (const event of response.stream ?? []) {
+    const text = event.contentBlockDelta?.delta?.text;
+    if (text) {
+      const visible = filter.push(text);
+      if (visible) yield visible;
+    }
+  }
+  const tail = filter.flush();
+  if (tail) yield tail;
 }

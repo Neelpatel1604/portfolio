@@ -1,15 +1,14 @@
 import { buildSystemPrompt } from "@/lib/chat-context";
 import { streamBedrock } from "@/lib/ai/bedrock";
 import { streamOpenAI } from "@/lib/ai/openai";
-import { BOOKING_TOOLS, runTool } from "@/lib/ai/tools";
 import { NotConfiguredError, type ChatMessage } from "@/lib/ai/types";
-import { getCalTarget, safeTimeZone } from "@/lib/cal";
+
 
 /**
  * Streaming chat endpoint for the portfolio assistant.
  *
- * AI_PROVIDER=bedrock (default)  Amazon Bedrock, amazon.nova-micro-v1:0, can book calls via Cal.com
- * AI_PROVIDER=openai             any OpenAI-compatible API (AI_API_KEY / AI_MODEL / AI_BASE_URL), chat only
+ * AI_PROVIDER=bedrock (default)  Amazon Bedrock (see lib/ai/bedrock.ts for the model and env vars)
+ * AI_PROVIDER=openai             any OpenAI-compatible API (AI_API_KEY / AI_MODEL / AI_BASE_URL)
  *
  * See lib/ai/bedrock.ts for the Bedrock env vars.
  */
@@ -59,6 +58,17 @@ function parseBody(body: unknown): { messages: ChatMessage[]; timeZone: string }
   return { messages, timeZone: safeTimeZone(timeZone) };
 }
 
+/** Falls back to UTC for anything that isn't a valid IANA time zone. */
+function safeTimeZone(tz: unknown): string {
+  if (typeof tz !== "string" || !tz) return "UTC";
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: tz });
+    return tz;
+  } catch {
+    return "UTC";
+  }
+}
+
 function json(message: string, status: number) {
   return Response.json({ error: message }, { status });
 }
@@ -80,19 +90,12 @@ export async function POST(request: Request) {
   const { messages, timeZone } = parsed;
 
   const provider = process.env.AI_PROVIDER === "openai" ? "openai" : "bedrock";
-  const target = provider === "bedrock" ? getCalTarget() : null;
-  const system = buildSystemPrompt({ timeZone, canBook: !!target });
+  const system = buildSystemPrompt({ timeZone });
   const signal = request.signal;
 
   const source =
     provider === "bedrock"
-      ? streamBedrock({
-          system,
-          messages,
-          signal,
-          tools: target ? BOOKING_TOOLS : undefined,
-          runTool: target ? (name, input) => runTool(name, input, { target, timeZone, ip }) : undefined,
-        })
+      ? streamBedrock({ system, messages, signal })
       : streamOpenAI({ system, messages, signal });
 
   // Wait for the first token so config/auth/upstream errors become a proper HTTP error.
