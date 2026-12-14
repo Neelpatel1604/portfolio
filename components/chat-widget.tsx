@@ -13,6 +13,7 @@ const SUGGESTIONS = [
   "Tell me about Memanto",
   "What's his strongest tech stack?",
   "Is he open to new roles?",
+  "Book a call with Neel",
 ];
 
 const URL_RE = /(https?:\/\/[^\s)]+|[\w.+-]+@[\w-]+\.[\w.-]+)/g;
@@ -81,7 +82,10 @@ export function ChatWidget() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history }),
+        body: JSON.stringify({
+          messages: history,
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        }),
         signal: controller.signal,
       });
 

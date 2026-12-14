@@ -1,19 +1,22 @@
 import { buildSystemPrompt } from "@/lib/chat-context";
+import { streamBedrock } from "@/lib/ai/bedrock";
+import { streamOpenAI } from "@/lib/ai/openai";
+import { BOOKING_TOOLS, runTool } from "@/lib/ai/tools";
+import { NotConfiguredError, type ChatMessage } from "@/lib/ai/types";
+import { getCalTarget, safeTimeZone } from "@/lib/cal";
 
 /**
  * Streaming chat endpoint for the portfolio assistant.
  *
- * Talks to any OpenAI-compatible `/chat/completions` API, configured via env:
- *   AI_API_KEY   (required)
- *   AI_MODEL     (default: gpt-4o-mini)
- *   AI_BASE_URL  (default: https://api.openai.com/v1; e.g. OpenRouter, Groq, Gemini's OpenAI-compat URL)
+ * AI_PROVIDER=bedrock (default)  Amazon Bedrock, amazon.nova-micro-v1:0, can book calls via Cal.com
+ * AI_PROVIDER=openai             any OpenAI-compatible API (AI_API_KEY / AI_MODEL / AI_BASE_URL), chat only
+ *
+ * See lib/ai/bedrock.ts for the Bedrock env vars.
  */
 export const maxDuration = 30;
 
 const MAX_MESSAGES = 12;
 const MAX_CHARS = 1000;
-
-type ChatMessage = { role: "user" | "assistant"; content: string };
 
 // Best-effort per-IP limiter. In-memory, so on serverless it is per-instance, not global.
 const WINDOW_MS = 10 * 60 * 1000;
@@ -34,9 +37,9 @@ function rateLimited(ip: string): boolean {
   return entry.count > MAX_REQUESTS;
 }
 
-function parseMessages(body: unknown): ChatMessage[] | null {
+function parseBody(body: unknown): { messages: ChatMessage[]; timeZone: string } | null {
   if (!body || typeof body !== "object" || !("messages" in body)) return null;
-  const raw = (body as { messages: unknown }).messages;
+  const { messages: raw, timeZone } = body as { messages: unknown; timeZone?: unknown };
   if (!Array.isArray(raw) || raw.length === 0) return null;
 
   const messages: ChatMessage[] = [];
@@ -53,7 +56,7 @@ function parseMessages(body: unknown): ChatMessage[] | null {
     if (content) messages.push({ role: m.role, content });
   }
   if (messages.length === 0 || messages[messages.length - 1].role !== "user") return null;
-  return messages;
+  return { messages, timeZone: safeTimeZone(timeZone) };
 }
 
 function json(message: string, status: number) {
@@ -61,95 +64,67 @@ function json(message: string, status: number) {
 }
 
 export async function POST(request: Request) {
-  const apiKey = process.env.AI_API_KEY;
-  if (!apiKey) {
-    return json("The AI assistant isn't configured yet.", 503);
-  }
-
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
   if (rateLimited(ip)) {
     return json("Too many messages. Please try again in a few minutes.", 429);
   }
 
-  let body: unknown;
+  let rawBody: unknown;
   try {
-    body = await request.json();
+    rawBody = await request.json();
   } catch {
     return json("Invalid request.", 400);
   }
-  const messages = parseMessages(body);
-  if (!messages) return json("Invalid request.", 400);
+  const parsed = parseBody(rawBody);
+  if (!parsed) return json("Invalid request.", 400);
+  const { messages, timeZone } = parsed;
 
-  const baseUrl = (process.env.AI_BASE_URL ?? "https://api.openai.com/v1").replace(/\/$/, "");
-  const model = process.env.AI_MODEL ?? "gpt-4o-mini";
+  const provider = process.env.AI_PROVIDER === "openai" ? "openai" : "bedrock";
+  const target = provider === "bedrock" ? getCalTarget() : null;
+  const system = buildSystemPrompt({ timeZone, canBook: !!target });
+  const signal = request.signal;
 
-  let upstream: Response;
+  const source =
+    provider === "bedrock"
+      ? streamBedrock({
+          system,
+          messages,
+          signal,
+          tools: target ? BOOKING_TOOLS : undefined,
+          runTool: target ? (name, input) => runTool(name, input, { target, timeZone, ip }) : undefined,
+        })
+      : streamOpenAI({ system, messages, signal });
+
+  // Wait for the first token so config/auth/upstream errors become a proper HTTP error.
+  const iterator = source[Symbol.asyncIterator]();
+  let first: IteratorResult<string>;
   try {
-    upstream = await fetch(`${baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model,
-        stream: true,
-        messages: [{ role: "system", content: buildSystemPrompt() }, ...messages],
-      }),
-      signal: request.signal,
-    });
-  } catch {
-    return json("Couldn't reach the AI service.", 502);
-  }
-
-  if (!upstream.ok || !upstream.body) {
-    console.error("[chat] upstream error", upstream.status, await upstream.text().catch(() => ""));
+    first = await iterator.next();
+  } catch (err) {
+    if (err instanceof NotConfiguredError) {
+      return json("The AI assistant isn't configured yet.", 503);
+    }
+    console.error("[chat] upstream error", err);
     return json("The AI service returned an error.", 502);
   }
 
-  // Convert the upstream SSE stream into a plain text stream of tokens.
-  const decoder = new TextDecoder();
   const encoder = new TextEncoder();
-  const reader = upstream.body.getReader();
-  let buffer = "";
-
   const stream = new ReadableStream<Uint8Array>({
-    async pull(controller) {
+    async start(controller) {
       try {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) {
-            controller.close();
-            return;
-          }
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split("\n");
-          buffer = lines.pop() ?? "";
-
-          let out = "";
-          for (const line of lines) {
-            const trimmed = line.trim();
-            if (!trimmed.startsWith("data:")) continue;
-            const data = trimmed.slice(5).trim();
-            if (data === "[DONE]") continue;
-            try {
-              const delta = JSON.parse(data)?.choices?.[0]?.delta?.content;
-              if (typeof delta === "string") out += delta;
-            } catch {
-              // ignore keep-alives / malformed chunks
-            }
-          }
-          if (out) {
-            controller.enqueue(encoder.encode(out));
-            return;
-          }
+        let result = first;
+        while (!result.done) {
+          controller.enqueue(encoder.encode(result.value));
+          result = await iterator.next();
         }
+        controller.close();
       } catch (err) {
+        console.error("[chat] stream error", err);
         controller.error(err);
       }
     },
     cancel() {
-      reader.cancel().catch(() => {});
+      iterator.return?.(undefined);
     },
   });
 
