@@ -16,8 +16,10 @@ const links = [
   { label: "Leadership",  href: "#leadership",   id: "leadership" },
   { label: "Stack",       href: "#skills",       id: "skills" },
   { label: "Education",   href: "#education",    id: "education" },
-  { label: "Awards",      href: "#achievements", id: "achievements" },
+  { label: "Awards",      href: "#achievements", id: "achievements", mobileOnly: true },
 ];
+
+const desktopLinks = links.filter((l) => !("mobileOnly" in l));
 
 const sectionIds = [...links.map((l) => l.id), "contact"];
 
@@ -37,7 +39,7 @@ export default function Nav() {
   const linkClass = (id: string, mobile = false) => {
     const base = mobile
       ? `flex items-center border-b px-6 py-4 font-mono text-xs uppercase tracking-widest transition-colors ${B}`
-      : `flex items-center border-r px-3.5 font-mono text-xs uppercase tracking-widest transition-colors ${B}`;
+      : `flex items-center px-4 font-mono text-xs uppercase tracking-wider transition-colors`;
 
     if (active === id) return `${base} ${ACTIVE_NAV}`;
     return `${base} text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-900 dark:hover:text-neutral-100`;
@@ -56,7 +58,7 @@ export default function Nav() {
         </Link>
 
         <div className="hidden items-stretch lg:flex">
-          {links.map((link) => (
+          {desktopLinks.map((link) => (
             <a key={link.id} href={link.href} className={linkClass(link.id)}>
               {link.label}
             </a>
@@ -64,14 +66,7 @@ export default function Nav() {
         </div>
 
         <div className="ml-auto hidden items-stretch lg:flex">
-          <a
-            href={SITE.resume}
-            download={SITE.resumeFileName}
-            className={`hidden xl:flex ${iconBtn} gap-2 font-mono text-xs uppercase tracking-widest text-neutral-700 dark:text-neutral-300`}
-          >
-            <Download className="size-3.5" strokeWidth={1.5} />
-            Resume
-          </a>
+
 
           <a
             {...bookingAnchorProps}
@@ -87,15 +82,7 @@ export default function Nav() {
               <Moon className="size-4 text-neutral-700 dark:text-neutral-300" strokeWidth={1.5} />
             )}
           </button>
-          <a
-            href={SITE.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
-            className={`hidden xl:flex ${iconBtn} text-neutral-700 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-neutral-100`}
-          >
-            <GitHubIcon className="size-4" />
-          </a>
+
         </div>
 
         <button

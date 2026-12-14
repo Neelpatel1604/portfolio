@@ -19,7 +19,7 @@ type SectionProps = {
 
 /**
  * Every top-level section goes through this wrapper so they all get the same:
- *   1. hatched divider strip above (clear "new section starts here" cue)
+ *   1. a full-width rule above it (clear "new section starts here" cue)
  *   2. sticky header with an inverted index cell, so you always know where you are
  *   3. scroll offset for the sticky nav when jumping via #anchors
  */
@@ -45,12 +45,8 @@ export function Section({
       id={id}
       variants={fadeUp}
       {...inView}
-      className="scroll-mt-[var(--nav-h)]"
+      className={`scroll-mt-[var(--nav-h)] ${first ? "" : `border-t ${B}`}`}
     >
-      {!first && (
-        <div aria-hidden className={`section-gap h-6 border-y md:h-10 ${B}`} />
-      )}
-
       <header
         className={`sticky top-[var(--nav-h)] z-20 flex items-stretch border-b bg-neutral-100 dark:bg-neutral-900 ${B}`}
       >

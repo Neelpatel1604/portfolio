@@ -34,15 +34,6 @@ html {
   }
 }
 
-/* Hatched strip that separates one section from the next. */
-.section-gap {
-  background-image: repeating-linear-gradient(
-    135deg,
-    transparent 0 5px,
-    color-mix(in srgb, var(--foreground) 22%, transparent) 5px 6px
-  );
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
