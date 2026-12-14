@@ -92,12 +92,12 @@ export async function runTool(name: string, input: unknown, ctx: ToolContext): P
       const wanted = typeof args.date === "string" ? args.date : null;
       const chosen = wanted
         ? spread(byDay.get(wanted) ?? [], 6)
-        : [...byDay.values()].slice(0, 5).flatMap((day) => spread(day, 4));
+        : [...byDay.values()].slice(0, 3).flatMap((day) => spread(day, 3));
 
       return JSON.stringify({
         timeZone: ctx.timeZone,
         slots: chosen.map((ms) => ({ label: formatSlot(ms, ctx.timeZone), start: new Date(ms).toISOString() })),
-        note: chosen.length ? "Offer a few of these. Use 'start' exactly when booking." : "Nothing open on that date.",
+        note: chosen.length ? "Offer at most 3 of these. Use 'start' exactly when booking." : "Nothing open on that date.",
       });
     }
 

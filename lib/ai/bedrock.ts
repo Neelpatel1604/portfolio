@@ -15,7 +15,7 @@ import { NotConfiguredError, type ChatMessage } from "@/lib/ai/types";
  *   BEDROCK_ACCESS_KEY_ID + BEDROCK_SECRET_ACCESS_KEY  (+ optional BEDROCK_SESSION_TOKEN), or
  *   the standard AWS credential chain (AWS_ACCESS_KEY_ID, profile, IAM role, ...)
  *   BEDROCK_REGION  (falls back to AWS_REGION, then us-east-1)
- *   BEDROCK_MODEL_ID (default amazon.nova-micro-v1:0, using the us./eu. inference profile outside us-east-1)
+ *   BEDROCK_MODEL_ID (default amazon.nova-lite-v1:0, using the us./eu. inference profile outside us-east-1)
  */
 
 const MAX_TOOL_ROUNDS = 4;
@@ -29,10 +29,10 @@ function region(): string {
 function modelId(): string {
   if (process.env.BEDROCK_MODEL_ID) return process.env.BEDROCK_MODEL_ID;
   const r = region();
-  if (r === "us-east-1") return "amazon.nova-micro-v1:0";
-  if (r.startsWith("us-")) return "us.amazon.nova-micro-v1:0";
-  if (r.startsWith("eu-")) return "eu.amazon.nova-micro-v1:0";
-  return "amazon.nova-micro-v1:0";
+  if (r === "us-east-1") return "amazon.nova-lite-v1:0";
+  if (r.startsWith("us-")) return "us.amazon.nova-lite-v1:0";
+  if (r.startsWith("eu-")) return "eu.amazon.nova-lite-v1:0";
+  return "amazon.nova-lite-v1:0";
 }
 
 function client(): BedrockRuntimeClient {
