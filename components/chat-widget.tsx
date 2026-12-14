@@ -1,9 +1,10 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CalendarDays, ArrowUp, MessageSquare, X } from "lucide-react";
 import { ChatLeadCard } from "@/components/chat-lead-card";
+import { RichText } from "@/components/chat-rich-text";
 import { bookingAnchorProps } from "@/lib/site";
 import { B, BTN_PRIMARY, BTN_SECONDARY } from "@/lib/styles";
 
@@ -16,37 +17,6 @@ const SUGGESTIONS = [
   "Is he open to new roles?",
   "How can I book a call with Neel?",
 ];
-
-const URL_RE = /(https?:\/\/[^\s)]+|[\w.+-]+@[\w-]+\.[\w.-]+)/g;
-
-/** Turns URLs and emails in a plain-text reply into links. */
-function Linkified({ text }: { text: string }) {
-  const parts = text.split(URL_RE);
-  return (
-    <>
-      {parts.map((part, i) => {
-        if (i % 2 === 0) return <Fragment key={i}>{part}</Fragment>;
-        // Keep sentence punctuation out of the link
-        const trailing = part.match(/[.,;:!?]+$/)?.[0] ?? "";
-        const label = trailing ? part.slice(0, -trailing.length) : part;
-        const href = label.includes("@") && !label.startsWith("http") ? `mailto:${label}` : label;
-        return (
-          <Fragment key={i}>
-            <a
-              href={href}
-              target={href.startsWith("http") ? "_blank" : undefined}
-              rel="noopener noreferrer"
-              className="break-all underline underline-offset-2"
-            >
-              {label}
-            </a>
-            {trailing}
-          </Fragment>
-        );
-      })}
-    </>
-  );
-}
 
 export function ChatWidget() {
   const [open, setOpen] = useState(false);
@@ -129,8 +99,19 @@ export function ChatWidget() {
   const showLead = lead === "pending" && !loading && !error && userCount >= 4;
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
-  }, [messages, error, showLead, lead]);
+    // Only when a new message is sent (not on every streamed token): put the visitor's
+    // question at the top so the reply streams in below it and can be read from its start.
+    const container = scrollRef.current;
+    if (!container) return;
+    const users = container.querySelectorAll<HTMLElement>("[data-role='user']");
+    const last = users[users.length - 1];
+    if (last) container.scrollTo({ top: Math.max(0, last.offsetTop - 16), behavior: "smooth" });
+  }, [messages.length]);
+
+  useEffect(() => {
+    if (!error) return;
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [error]);
 
   return (
     <>
@@ -166,7 +147,7 @@ export function ChatWidget() {
             </div>
 
             {/* Messages */}
-            <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
+            <div ref={scrollRef} className="relative flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
               {messages.length === 0 ? (
                 <div className="space-y-4">
                   <p className="text-sm leading-relaxed text-neutral-800 dark:text-neutral-200">
@@ -186,16 +167,20 @@ export function ChatWidget() {
                 </div>
               ) : (
                 messages.map((m, i) => (
-                  <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
+                  <div
+                    key={i}
+                    data-role={m.role}
+                    className={m.role === "user" ? "flex justify-end" : "flex justify-start"}
+                  >
                     <div
-                      className={`max-w-[88%] whitespace-pre-wrap border px-3 py-2 text-sm leading-relaxed ${B} ${
+                      className={`max-w-[88%] border px-3 py-2 text-sm leading-relaxed ${B} ${
                         m.role === "user"
-                          ? "bg-neutral-900 text-neutral-50 dark:bg-neutral-100 dark:text-neutral-950"
+                          ? "whitespace-pre-wrap bg-neutral-900 text-neutral-50 dark:bg-neutral-100 dark:text-neutral-950"
                           : "bg-neutral-100 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"
                       }`}
                     >
                       {m.content ? (
-                        <Linkified text={m.content} />
+                        m.role === "user" ? m.content : <RichText text={m.content} />
                       ) : (
                         <span className="inline-flex gap-1" aria-label="Thinking">
                           <span className="size-1.5 animate-pulse rounded-full bg-current" />
