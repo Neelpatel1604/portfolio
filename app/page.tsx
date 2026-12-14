@@ -18,7 +18,6 @@ import {
   BTN_PRIMARY,
   BTN_SECONDARY,
   CELL_BG,
-  LABEL,
   LINE_BG,
   PX,
 } from "@/lib/styles";
@@ -29,10 +28,10 @@ const container = {
 };
 
 const stats = [
-  { k: "AWS Certified", v: "2×", d: "Solutions Architect · Practitioner" },
-  { k: "Community", v: "700+", d: "members, founded & led" },
-  { k: "Cloud Computing", v: "2×", d: "Gold & Silver medals · Sheridan Skills & Skills Ontario" },
-  { k: "Hackathons", v: "7+", d: "competed · 3 judged" },
+  { v: "2×", title: "AWS Certifications", d: "Solutions Architect · Practitioner" },
+  { v: "700+", title: "Community members", d: "Founded & led" },
+  { v: "2×", title: "Cloud Computing medals", d: "Gold & Silver · Sheridan Skills & Skills Ontario" },
+  { v: "7+", title: "Hackathons", d: "Competed · 3 judged" },
 ];
 
 export default function Home() {
@@ -90,10 +89,10 @@ export default function Home() {
               <div className={`border-t ${B}`}>
                 <div className={`grid grid-cols-2 gap-px lg:grid-cols-4 ${LINE_BG}`}>
                   {stats.map((m) => (
-                    <div key={m.k} className={`flex flex-col gap-1 py-6 ${PX} ${CELL_BG}`}>
-                      <p className={LABEL}>{m.k}</p>
-                      <p className="mt-2 font-mono text-2xl font-semibold tabular-nums">{m.v}</p>
-                      <p className="text-xs text-neutral-700 dark:text-neutral-300">{m.d}</p>
+                    <div key={m.title} className={`flex flex-col py-6 ${PX} ${CELL_BG}`}>
+                      <p className="font-mono text-3xl font-semibold tabular-nums">{m.v}</p>
+                      <p className="mt-2 text-sm font-medium">{m.title}</p>
+                      <p className="mt-1 text-xs leading-snug text-neutral-700 dark:text-neutral-300">{m.d}</p>
                     </div>
                   ))}
                 </div>
