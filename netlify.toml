@@ -1,0 +1,8 @@
+# Netlify's secrets scanner fails the build when an env var VALUE shows up in the repo or build output.
+# These three are public or non-secret by nature, so the match is expected:
+#   BEDROCK_REGION          "us-east-1" is written in lib/ai/bedrock.ts
+#   SMTP_USER               the contact email is shown on the site (lib/site.ts, llm.txt)
+#   NEXT_PUBLIC_BOOKING_URL the booking link is public and inlined into the client bundle on purpose
+# Real secrets (BEDROCK_API_KEY, BEDROCK_SECRET_ACCESS_KEY, SMTP_APP_PASSWORD, ...) stay scanned.
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "BEDROCK_REGION,SMTP_USER,NEXT_PUBLIC_BOOKING_URL"
