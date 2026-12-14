@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { CalendarDays, Download, Menu, Moon, Sun, X } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useActiveSection } from "@/hooks/use-active-section";
 import { GitHubIcon } from "@/components/icons";
@@ -10,18 +11,19 @@ import { SITE, bookingAnchorProps } from "@/lib/site";
 import { ACTIVE_NAV, B, BTN_PRIMARY, LINK_HOVER } from "@/lib/styles";
 
 const links = [
-  { label: "About",       href: "#about",        id: "about" },
-  { label: "Experience",  href: "#work",         id: "work" },
-  { label: "Projects",    href: "#projects",     id: "projects" },
-  { label: "Leadership",  href: "#leadership",   id: "leadership" },
-  { label: "Stack",       href: "#skills",       id: "skills" },
-  { label: "Education",   href: "#education",    id: "education" },
-  { label: "Awards",      href: "#achievements", id: "achievements", mobileOnly: true },
+  { label: "About",       href: "/#about",        id: "about" },
+  { label: "Experience",  href: "/#work",         id: "work" },
+  { label: "Projects",    href: "/#projects",     id: "projects" },
+  { label: "Architecture", href: "/architecture", id: "architecture" },
+  { label: "Leadership",  href: "/#leadership",   id: "leadership" },
+  { label: "Stack",       href: "/#skills",       id: "skills" },
+  { label: "Education",   href: "/#education",    id: "education" },
+  { label: "Awards",      href: "/#achievements", id: "achievements", mobileOnly: true },
 ];
 
 const desktopLinks = links.filter((l) => !("mobileOnly" in l));
 
-const sectionIds = [...links.map((l) => l.id), "contact"];
+const sectionIds = [...links.filter((l) => l.href.startsWith("/#")).map((l) => l.id), "contact"];
 
 const iconBtn = `items-center border-l px-4 transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-900 ${B}`;
 const mobileRow = `flex w-full items-center gap-2 border-b px-6 py-4 font-mono text-xs uppercase tracking-widest text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-900 ${B} ${LINK_HOVER}`;
@@ -32,6 +34,9 @@ export default function Nav() {
   // false during SSR/hydration, true afterwards (avoids a theme-icon hydration mismatch)
   const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
   const active = useActiveSection(sectionIds);
+  const pathname = usePathname();
+  // On /architecture there are no scroll sections, so highlight that tab instead.
+  const current = pathname.startsWith("/architecture") ? "architecture" : active;
 
   const toggleTheme = () => setTheme(resolvedTheme === "dark" ? "light" : "dark");
   const isDark = mounted && resolvedTheme === "dark";
@@ -42,7 +47,7 @@ export default function Nav() {
       : `flex items-center px-4 font-mono text-xs uppercase tracking-wider transition-colors`;
 
     // Desktop: the active tab paints over the nav's bottom border so it flows straight into the (same-coloured) sticky section header below.
-    if (active === id) {
+    if (current === id) {
       const blend = mobile
         ? ""
         : "relative after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-neutral-100 dark:after:bg-neutral-900";
@@ -65,9 +70,9 @@ export default function Nav() {
 
         <div className="hidden items-stretch lg:flex">
           {desktopLinks.map((link) => (
-            <a key={link.id} href={link.href} className={linkClass(link.id)}>
+            <Link key={link.id} href={link.href} className={`${linkClass(link.id)}${link.id === "architecture" ? " max-xl:hidden" : ""}`}>
               {link.label}
-            </a>
+            </Link>
           ))}
         </div>
 
@@ -108,9 +113,9 @@ export default function Nav() {
       {open && (
         <div className={`mx-auto max-h-[calc(100dvh-var(--nav-h))] max-w-6xl overflow-y-auto border-l border-r border-t ${B} lg:hidden`}>
           {links.map((link) => (
-            <a key={link.id} href={link.href} onClick={() => setOpen(false)} className={linkClass(link.id, true)}>
+            <Link key={link.id} href={link.href} onClick={() => setOpen(false)} className={linkClass(link.id, true)}>
               {link.label}
-            </a>
+            </Link>
           ))}
           <a
             {...bookingAnchorProps}

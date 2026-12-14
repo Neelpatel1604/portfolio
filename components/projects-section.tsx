@@ -1,10 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { architectures } from "@/lib/architecture";
 import { projects } from "@/lib/projects";
 import { Section } from "@/components/section";
 import { GitHubIcon } from "@/components/icons";
 import { B, BTN_SECONDARY, CELL_BG, CELL_HOVER, CHIP, LINE_BG } from "@/lib/styles";
+
+/** Projects that have a diagram on /architecture, keyed by title. */
+const architectureIds = new Map(architectures.map((a) => [a.projectTitle, a.id]));
 
 export function ProjectsSection() {
   return (
@@ -24,6 +29,14 @@ export function ProjectsSection() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="text-lg font-semibold tracking-tight">{proj.title}</h3>
               <div className="flex shrink-0 items-center gap-2">
+                {architectureIds.has(proj.title) && (
+                  <Link
+                    href={`/architecture#${architectureIds.get(proj.title)}`}
+                    className={`inline-flex items-center gap-1.5 border px-3 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors ${BTN_SECONDARY}`}
+                  >
+                    Architecture
+                  </Link>
+                )}
                 <a
                   href={proj.github}
                   target="_blank"
