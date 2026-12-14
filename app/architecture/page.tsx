@@ -11,7 +11,7 @@ import { BTN, BTN_SECONDARY, B, CELL_BG, CHIP, LABEL, LINE_BG, PX, ROW_Y } from 
 export const metadata: Metadata = {
   title: "Architecture - Neel Patel",
   description:
-    "How my AWS projects are built: MoveMean and NovaBuddy architecture diagrams, data flow and the services behind them.",
+    "How my AWS projects are built: MoveMean, NovaBuddy and an AI task-tracker agent, with architecture diagrams, data flow and the services behind them.",
 };
 
 export default function ArchitecturePage() {
@@ -22,8 +22,8 @@ export default function ArchitecturePage() {
           <div className={`${PX} ${ROW_Y}`}>
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Architecture</h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-neutral-800 dark:text-neutral-200">
-              Two serverless AWS projects, drawn from their Terraform and Lambda code. Solid arrows are direct calls,
-              dashed arrows are events or async hops. Dark tiles are Lambda functions.
+              Three serverless AWS projects, drawn from their Terraform, CDK and Lambda code with the official AWS
+              Architecture Icons. Solid arrows are direct calls, dashed arrows are events or async hops.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               {architectures.map((a, i) => (
@@ -44,16 +44,23 @@ export default function ArchitecturePage() {
             <Section key={a.id} id={a.id} index={String(i + 2).padStart(2, "0")} title={a.projectTitle} tagline={a.tagline}>
               <div className={`${PX} ${ROW_Y}`}>
                 <p className="max-w-3xl text-base leading-relaxed text-neutral-800 dark:text-neutral-200">{a.summary}</p>
-                {project && (
+                {(project?.github ?? a.github) && (
                   <div className="mt-5 flex flex-wrap gap-3">
-                    <a href={project.github} target="_blank" rel="noopener noreferrer" className={`${BTN} ${BTN_SECONDARY}`}>
+                    <a
+                      href={project?.github ?? a.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`${BTN} ${BTN_SECONDARY}`}
+                    >
                       <GitHubIcon />
                       Source
                     </a>
-                    <a href={project.devpost} target="_blank" rel="noopener noreferrer" className={`${BTN} ${BTN_SECONDARY}`}>
-                      Demo
-                      <ArrowUpRight className="size-3.5" strokeWidth={1.5} />
-                    </a>
+                    {project && (
+                      <a href={project.devpost} target="_blank" rel="noopener noreferrer" className={`${BTN} ${BTN_SECONDARY}`}>
+                        Demo
+                        <ArrowUpRight className="size-3.5" strokeWidth={1.5} />
+                      </a>
+                    )}
                   </div>
                 )}
               </div>

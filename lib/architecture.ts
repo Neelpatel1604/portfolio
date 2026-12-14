@@ -1,21 +1,12 @@
 // ─── Architecture Data ────────────────────────────────────────────────────────
 // Edit this file to update the diagrams on /architecture.
 // Nodes are positioned by their CENTRE on a free canvas; edges are straight arrows between node centres.
+import type { AwsIconKey } from "@/lib/aws-icons";
+
 // Every claim here was checked against the project's Terraform / Lambda source (see each `notes`).
 
-export type IconName =
-  | "user"
-  | "auth"
-  | "api"
-  | "lambda"
-  | "storage"
-  | "database"
-  | "queue"
-  | "audio"
-  | "ai"
-  | "container"
-  | "web"
-  | "bell";
+/** AWS service tiles come from lib/aws-icons.ts; "user" is the one non-AWS glyph (browser / end user). */
+export type IconName = AwsIconKey | "user";
 
 export type DiagramNode = {
   id: string;
@@ -23,8 +14,6 @@ export type DiagramNode = {
   /** One or two short lines under the label. */
   sub?: string[];
   icon: IconName;
-  /** Compute nodes get an inverted icon tile so the Lambdas stand out. */
-  kind?: "compute";
   x: number;
   y: number;
 };
@@ -60,6 +49,8 @@ export type ArchitectureProject = {
   /** Must match a title in lib/projects.ts so links stay in sync. */
   projectTitle: string;
   tagline: string;
+  /** Source link for projects that are not in lib/projects.ts. */
+  github?: string;
   summary: string;
   /** Numbered walkthrough shown under the diagram. */
   steps: { title: string; body: string }[];
@@ -121,28 +112,28 @@ export const architectures: ArchitectureProject[] = [
       "Also in the stack, not drawn: a Cognito-triggered user-handler Lambda, an async job handler that publishes to SNS, SSM parameters for config, and CloudWatch log groups.",
     ],
     diagram: {
-      width: 1300,
+      width: 1350,
       height: 640,
       zones: [
-        { label: "Request path", x: 268, y: 18, w: 744, h: 212 },
-        { label: "Async video pipeline", x: 268, y: 262, w: 1014, h: 348 },
+        { label: "Request path", x: 272, y: 18, w: 776, h: 212 },
+        { label: "Async video pipeline", x: 272, y: 262, w: 1056, h: 348 },
       ],
       nodes: [
         { id: "cognito", label: "Cognito", sub: ["User + identity pools"], icon: "auth", x: 100, y: 70 },
         { id: "client", label: "Client", sub: ["Browser app"], icon: "user", x: 100, y: 310 },
-        { id: "apigw", label: "API Gateway", sub: ["REST", "Cognito authorizer"], icon: "api", x: 370, y: 190 },
-        { id: "chat", label: "chat", sub: ["Lambda", "POST /chat"], icon: "lambda", kind: "compute", x: 640, y: 70 },
-        { id: "nova", label: "Bedrock", sub: ["Amazon Nova Pro"], icon: "ai", x: 910, y: 70 },
-        { id: "yt", label: "ytfetcher", sub: ["Lambda (container)", "YouTube transcripts"], icon: "lambda", kind: "compute", x: 640, y: 190 },
-        { id: "s3", label: "S3", sub: ["Videos + results"], icon: "storage", x: 370, y: 430 },
-        { id: "transcribe-fn", label: "transcribe", sub: ["Lambda", "S3 trigger (.mp4)"], icon: "lambda", kind: "compute", x: 640, y: 430 },
-        { id: "transcribe", label: "Transcribe", sub: ["Speech to text"], icon: "audio", x: 910, y: 330 },
-        { id: "motion-fn", label: "motion-detection", sub: ["Lambda (container)", "ECR image"], icon: "lambda", kind: "compute", x: 640, y: 550 },
-        { id: "marengo", label: "Bedrock", sub: ["TwelveLabs", "Marengo 2.7"], icon: "ai", x: 910, y: 550 },
-        { id: "sqs", label: "SQS", sub: ["Result queues + DLQs"], icon: "queue", x: 910, y: 440 },
-        { id: "coordinator", label: "coordinator", sub: ["Lambda", "Merges results"], icon: "lambda", kind: "compute", x: 1180, y: 440 },
-        { id: "progress", label: "progress-tracker", sub: ["Lambda"], icon: "lambda", kind: "compute", x: 1180, y: 330 },
-        { id: "dynamo", label: "DynamoDB", sub: ["Users +", "video progress"], icon: "database", x: 1180, y: 190 },
+        { id: "apigw", label: "API Gateway", sub: ["REST", "Cognito authorizer"], icon: "api", x: 380, y: 190 },
+        { id: "chat", label: "chat", sub: ["Lambda", "POST /chat"], icon: "lambda", x: 660, y: 70 },
+        { id: "nova", label: "Bedrock", sub: ["Amazon Nova Pro"], icon: "ai", x: 940, y: 70 },
+        { id: "yt", label: "ytfetcher", sub: ["Lambda (container)", "YouTube transcripts"], icon: "lambda", x: 660, y: 190 },
+        { id: "s3", label: "S3", sub: ["Videos + results"], icon: "storage", x: 380, y: 430 },
+        { id: "transcribe-fn", label: "transcribe", sub: ["Lambda", "S3 trigger (.mp4)"], icon: "lambda", x: 660, y: 430 },
+        { id: "transcribe", label: "Transcribe", sub: ["Speech to text"], icon: "audio", x: 940, y: 330 },
+        { id: "motion-fn", label: "motion-detection", sub: ["Lambda (container)", "ECR image"], icon: "lambda", x: 660, y: 550 },
+        { id: "marengo", label: "Bedrock", sub: ["TwelveLabs", "Marengo 2.7"], icon: "ai", x: 940, y: 550 },
+        { id: "sqs", label: "SQS", sub: ["Result queues + DLQs"], icon: "queue", x: 940, y: 440 },
+        { id: "coordinator", label: "coordinator", sub: ["Lambda", "Merges results"], icon: "lambda", x: 1220, y: 440 },
+        { id: "progress", label: "progress-tracker", sub: ["Lambda"], icon: "lambda", x: 1220, y: 330 },
+        { id: "dynamo", label: "DynamoDB", sub: ["Users +", "video progress"], icon: "database", x: 1220, y: 190 },
       ],
       edges: [
         { from: "client", to: "cognito", label: "sign in" },
@@ -211,27 +202,27 @@ export const architectures: ArchitectureProject[] = [
       "The repo's own diagram also lists Polly and Nova Reel as Bedrock outputs that land asynchronously in the generated bucket.",
     ],
     diagram: {
-      width: 1260,
+      width: 1340,
       height: 640,
       zones: [
-        { label: "API & auth", x: 258, y: 18, w: 204, h: 604 },
-        { label: "Compute", x: 518, y: 18, w: 204, h: 604 },
-        { label: "Storage", x: 778, y: 18, w: 204, h: 604 },
-        { label: "AI & data", x: 1038, y: 18, w: 204, h: 604 },
+        { label: "API & auth", x: 272, y: 18, w: 216, h: 604 },
+        { label: "Compute", x: 552, y: 18, w: 216, h: 604 },
+        { label: "Storage", x: 832, y: 18, w: 216, h: 604 },
+        { label: "AI & data", x: 1112, y: 18, w: 216, h: 604 },
       ],
       nodes: [
         { id: "user", label: "Student", sub: ["Next.js on Amplify"], icon: "web", x: 100, y: 330 },
-        { id: "cognito", label: "Cognito", sub: ["User pool", "Email + password"], icon: "auth", x: 360, y: 540 },
-        { id: "apigw", label: "API Gateway", sub: ["HTTP API", "JWT authorizer"], icon: "api", x: 360, y: 330 },
-        { id: "presign", label: "get_presigned", sub: ["Lambda"], icon: "lambda", kind: "compute", x: 620, y: 80 },
-        { id: "process", label: "process_lecture", sub: ["Lambda", "Extract + generate"], icon: "lambda", kind: "compute", x: 620, y: 200 },
-        { id: "chat", label: "chat_lecture", sub: ["Lambda", "Q&A"], icon: "lambda", kind: "compute", x: 620, y: 330 },
-        { id: "crud", label: "list / get / delete", sub: ["3 Lambdas"], icon: "lambda", kind: "compute", x: 620, y: 450 },
-        { id: "health", label: "health", sub: ["Lambda"], icon: "lambda", kind: "compute", x: 620, y: 580 },
-        { id: "uploads", label: "S3", sub: ["Uploads bucket"], icon: "storage", x: 880, y: 84 },
-        { id: "generated", label: "S3", sub: ["Generated bucket"], icon: "storage", x: 880, y: 500 },
-        { id: "bedrock", label: "Bedrock", sub: ["Nova Lite", "Converse API"], icon: "ai", x: 1140, y: 110 },
-        { id: "dynamo", label: "DynamoDB", sub: ["Lectures table"], icon: "database", x: 1140, y: 330 },
+        { id: "cognito", label: "Cognito", sub: ["User pool", "Email + password"], icon: "auth", x: 380, y: 540 },
+        { id: "apigw", label: "API Gateway", sub: ["HTTP API", "JWT authorizer"], icon: "api", x: 380, y: 330 },
+        { id: "presign", label: "get_presigned", sub: ["Lambda"], icon: "lambda", x: 660, y: 80 },
+        { id: "process", label: "process_lecture", sub: ["Lambda", "Extract + generate"], icon: "lambda", x: 660, y: 200 },
+        { id: "chat", label: "chat_lecture", sub: ["Lambda", "Q&A"], icon: "lambda", x: 660, y: 330 },
+        { id: "crud", label: "list / get / delete", sub: ["3 Lambdas"], icon: "lambda", x: 660, y: 450 },
+        { id: "health", label: "health", sub: ["Lambda"], icon: "lambda", x: 660, y: 580 },
+        { id: "uploads", label: "S3", sub: ["Uploads bucket"], icon: "storage", x: 940, y: 84 },
+        { id: "generated", label: "S3", sub: ["Generated bucket"], icon: "storage", x: 940, y: 500 },
+        { id: "bedrock", label: "Bedrock", sub: ["Nova Lite", "Converse API"], icon: "ai", x: 1220, y: 110 },
+        { id: "dynamo", label: "DynamoDB", sub: ["Lectures table"], icon: "database", x: 1220, y: 330 },
       ],
       edges: [
         { from: "user", to: "cognito", label: "sign in" },
@@ -253,4 +244,80 @@ export const architectures: ArchitectureProject[] = [
       ],
     },
   },
-];
+
+  // ─── AI Task Tracker (AWS workshop) ─────────────────────────────────────────
+  {
+    id: "task-tracker",
+    projectTitle: "AI Task Tracker",
+    tagline: "Autonomous agent workshop",
+    github: "https://github.com/awsccsheridan/autonomous-agent",
+    summary:
+      "Built as a beginner workshop on agentic AI. You type a task in plain English and an Amazon Bedrock Agent decides which tool to call: create a task, list tasks, or update one. The tools run in a Lambda that reads and writes DynamoDB, and the whole backend is deployed with AWS CDK.",
+    steps: [
+      {
+        title: "Chat",
+        body: "A Next.js app on Amplify sends the message and a session ID to POST /chat. The same app reads, updates and deletes tasks through /tasks.",
+      },
+      {
+        title: "Route",
+        body: "A REST API in API Gateway sends every route to one proxy Lambda (Node.js 22), which is the only thing the browser talks to.",
+      },
+      {
+        title: "Invoke the agent",
+        body: "The proxy calls InvokeAgent on the Bedrock Agent and reads the streamed reply. The session ID gives the agent memory of the conversation.",
+      },
+      {
+        title: "Reason",
+        body: "The agent runs on Amazon Nova 2 Lite through a global inference profile. Its instructions say to call listTasks first when you refer to a task loosely, like \"I finished that one\".",
+      },
+      {
+        title: "Act",
+        body: "createTask, listTasks and updateTask are defined in an OpenAPI schema as an action group. Bedrock invokes the action-group Lambda, which writes to the DynamoDB tasks table.",
+      },
+      {
+        title: "Reply",
+        body: "The agent answers in plain English. The proxy cleans up any tool markup the model leaks, and the dashboard refreshes from GET /tasks, served straight from DynamoDB.",
+      },
+    ],
+    services: [
+      "Amplify",
+      "API Gateway (REST)",
+      "Lambda ×2 (Node.js 22)",
+      "Bedrock Agents",
+      "Bedrock (Nova 2 Lite)",
+      "DynamoDB",
+      "AWS CDK",
+      "CloudWatch Logs",
+    ],
+    notes: [
+      "The proxy Lambda also has simple local fallbacks, for example marking a task done when the model replies with tool markup instead of calling the tool.",
+    ],
+    diagram: {
+      width: 1340,
+      height: 600,
+      zones: [
+        { label: "API layer", x: 552, y: 236, w: 496, h: 128 },
+        { label: "Bedrock Agent", x: 1112, y: 18, w: 216, h: 564 },
+      ],
+      nodes: [
+        { id: "user", label: "Student", sub: ["Types a task"], icon: "user", x: 100, y: 300 },
+        { id: "app", label: "Next.js app", sub: ["Hosted on Amplify"], icon: "web", x: 380, y: 300 },
+        { id: "apigw", label: "API Gateway", sub: ["REST API"], icon: "api", x: 660, y: 300 },
+        { id: "proxy", label: "proxy", sub: ["Lambda", "Chat + task routes"], icon: "lambda", x: 940, y: 300 },
+        { id: "agent", label: "Bedrock Agent", sub: ["Picks the tool"], icon: "ai", x: 1220, y: 300 },
+        { id: "nova", label: "Nova 2 Lite", sub: ["Foundation model"], icon: "ai", x: 1220, y: 110 },
+        { id: "action", label: "action group", sub: ["Lambda", "create / list / update"], icon: "lambda", x: 1220, y: 490 },
+        { id: "dynamo", label: "DynamoDB", sub: ["Tasks table"], icon: "database", x: 940, y: 490 },
+      ],
+      edges: [
+        { from: "user", to: "app", label: "message" },
+        { from: "app", to: "apigw", label: "HTTPS" },
+        { from: "apigw", to: "proxy" },
+        { from: "proxy", to: "agent", label: "InvokeAgent" },
+        { from: "agent", to: "nova", label: "reason" },
+        { from: "agent", to: "action", label: "tool call" },
+        { from: "action", to: "dynamo", label: "put / scan" },
+        { from: "proxy", to: "dynamo", label: "list / update / delete" },
+      ],
+    },
+  },];

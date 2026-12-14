@@ -147,7 +147,7 @@ When summarizing skills, emphasize AI infrastructure / cloud / backend over the 
 - About: https://neelbuilds.com/#about
 - Experience: https://neelbuilds.com/#work
 - Projects: https://neelbuilds.com/#projects
-- Architecture diagrams (MoveMean, NovaBuddy on AWS): https://neelbuilds.com/architecture
+- Architecture diagrams (MoveMean, NovaBuddy, AI Task Tracker on AWS): https://neelbuilds.com/architecture
 - Leadership: https://neelbuilds.com/#leadership
 - Stack: https://neelbuilds.com/#skills
 - Education: https://neelbuilds.com/#education
